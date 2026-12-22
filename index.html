@@ -1,110 +1,29 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NURA: Makanikin Wayoyi</title>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071522"><title>AGU AUTO ELECTRICAL TRAINER — NURA Workshop</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;font:16px/1.4 system-ui,sans-serif;background:#26343b;color:#f4f7f8}
-main{max-width:520px;margin:auto;padding:10px}
-h1{font-size:1.25rem;margin:4px 0}
-#scene{width:100%;background:linear-gradient(#8fb6c7 0 62%,#59666c 62%);border-radius:8px}
-#car{transition:transform 1.6s ease-out}
-#hood,#trunk,#door{transition:transform .8s 1.6s;transform-box:fill-box}
-#hood{transform-origin:left bottom}.o-engine #hood,.o-front #hood{transform:rotate(-38deg)}
-#trunk{transform-origin:right bottom}.o-rear #trunk{transform:rotate(40deg)}
-#door{transform-origin:left center}.o-dash #door,.o-cabin #door{transform:scaleX(.25)}
-.box{background:#fff;color:#14232b;border-radius:8px;padding:10px;margin:8px 0}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
-button{font:inherit;padding:9px 4px;border:2px solid #7d929c;border-radius:8px;background:#eef3f5;color:#14232b;cursor:pointer}
-button.sel{background:#ffc928;border-color:#8a6500}
-button.hint{outline:4px solid #21c36b;animation:p 1s infinite}
-button:disabled{opacity:.35}
-@keyframes p{50%{outline-color:transparent}}
-#msg{font-weight:700;padding:8px;border-radius:8px;min-height:2.6em}
-.good{background:#167a45}.bad{background:#b3261e;animation:s .4s 2}
-@keyframes s{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
-#fx{position:fixed;font-size:64px;left:50%;top:80%;opacity:0;pointer-events:none}
-#fx.go{animation:w 1s}
-@keyframes w{10%{opacity:1}40%{top:25%;transform:rotate(-35deg)}60%{top:25%;transform:rotate(35deg)}90%{top:25%;opacity:1}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><main>
-<h1>NURA: Makanikin Wayoyi</h1>
-<svg id="scene" viewBox="0 0 360 170" role="img" aria-label="Car in workshop">
- <g id="car">
-  <path d="M40 95h280v35H40z M105 95l30-42h90l40 42z" fill="#c8372d"/>
-  <path d="M140 60h40v32h-60z M188 60h34l30 32h-64z" fill="#cdeaf5"/>
-  <rect id="hood" x="262" y="90" width="60" height="8" fill="#8f1f18"/>
-  <rect id="trunk" x="40" y="90" width="65" height="8" fill="#8f1f18"/>
-  <rect id="door" x="145" y="96" width="55" height="32" fill="#a92a22" stroke="#400"/>
-  <circle cx="95" cy="132" r="22" fill="#151515"/><circle cx="270" cy="132" r="22" fill="#151515"/>
-  <circle cx="95" cy="132" r="9" fill="#bbb"/><circle cx="270" cy="132" r="9" fill="#bbb"/>
- </g>
- <text x="12" y="140" font-size="44">👨🏿‍🔧</text>
-</svg>
-<div id="ui"></div>
-<div id="fx"></div>
-</main>
-<script>
-const P={bat:'🔋 Battery',neg:'➖ Negative terminal',pos:'➕ Positive terminal',key:'🔑 Ignition / switch',
-fuse:'🟨 Fuse',relay:'⬛ Relay',bulb:'💡 Bulb',belt:'➰ Belt',plug:'📍 Spark plug',conn:'🔌 Connector',sw:'🎚️ Switch',ground:'🟤 Ground bolt',
-red:'🔴 Red wire',black:'⚫ Black wire',yellow:'🟡 Yellow wire'};
-const T={hand:'✋ Hannu (hand)',spanner:'🔧 Spanner',driver:'🪛 Screwdriver',meter:'📟 Multimeter',puller:'🤏 Fuse puller',brush:'🪥 Wire brush',crimp:'🗜️ Crimper',tape:'🩹 Insulation tape'};
-// [title, zone, Hausa complaint, tested part, work steps "tool:part:instruction", custom]
-const J=[
-['Dirty battery terminals','engine','Motata ba ta tashi. Idan na murɗa makulli sai in ji "tik-tik" kawai.','bat','meter:bat:Measure the battery voltage;spanner:neg:Loosen NEGATIVE first;spanner:pos:Now loosen positive;brush:pos:Clean the positive terminal;brush:neg:Clean the negative terminal;spanner:pos:Fit positive first;spanner:neg:Fit negative last;hand:key:Start the engine',1],
-['Blown headlight fuse','front','Fitilun gaban motata sun mutu gaba ɗaya.','fuse','puller:fuse:Pull out the blown fuse;hand:fuse:Fit a new fuse of the SAME rating'],
-['Headlight bulb','front','Fitila ɗaya ta gaba ba ta ci.','bulb','hand:conn:Unplug the bulb connector;hand:bulb:Change the bulb without touching the glass;hand:conn:Plug the connector back'],
-['Horn relay','engine','Hon ɗin motata ba ya ƙara.','relay','hand:relay:Pull the faulty relay;hand:relay:Push in the new relay'],
-['Brake light bulb','rear','Idan na taka birki, fitilar baya ba ta ci.','bulb','driver:bulb:Unscrew the lamp cover and bulb;hand:bulb:Fit the new bulb;driver:bulb:Screw the cover back'],
-['Indicator flasher relay','dash','Siginar motata ba ta ƙyaftawa.','relay','hand:relay:Pull the old flasher;hand:relay:Fit the new flasher'],
-['Wiper motor connector','engine','Waifa (wiper) ta daina aiki.','conn','hand:conn:Unplug the connector;brush:conn:Clean the rusty pins;hand:conn:Plug it back firmly'],
-['Weak battery','engine','Kullum sai an tura motata kafin ta tashi.','bat','meter:bat:Measure the battery voltage;spanner:neg:Remove NEGATIVE first;spanner:pos:Remove positive;hand:bat:Lift in the new battery;spanner:pos:Fit positive first;spanner:neg:Fit negative last;hand:key:Start the engine',1],
-['Starter relay','engine','Na murɗa makulli amma sitata ba ta juyawa.','relay','hand:relay:Pull the starter relay;hand:relay:Fit the new relay'],
-['Charging belt','engine','Fitilar batir tana ci a dashbod yayin tuƙi.','belt','spanner:belt:Release the belt tensioner;hand:belt:Fit the new belt;spanner:belt:Set the belt tension'],
-['Radiator fan relay','engine','Injin yana zafi sosai, fanka ba ta juyawa.','relay','hand:relay:Pull the fan relay;hand:relay:Fit the new relay'],
-['Spark plug misfire','engine','Injin yana girgiza kuma ba shi da ƙarfi.','plug','hand:conn:Pull off the plug lead;spanner:plug:Remove the bad plug;spanner:plug:Fit the new plug;hand:conn:Refit the lead'],
-['Fuel pump relay','dash','Sitata tana juyawa amma injin ba ya kamawa, famfon mai shiru.','relay','hand:relay:Pull the pump relay;hand:relay:Fit the new relay'],
-['Broken dome light wire','cabin','Fitilar cikin mota ba ta ci.','red','crimp:red:Crimp a connector on the broken red wire;tape:red:Insulate the joint'],
-['Window switch','cabin','Gilashin ƙofa ya ƙi sauka.','sw','driver:sw:Unscrew the switch panel;hand:conn:Unplug the switch;hand:sw:Fit the new switch;hand:conn:Plug it in;driver:sw:Screw the panel back'],
-['Radio fuse','dash','Rediyon motata ya mutu.','fuse','puller:fuse:Pull the blown fuse;hand:fuse:Fit the same rating'],
-['Bad tail light ground','rear','Fitilun baya suna haske kaɗan-kaɗan suna rawa.','black','spanner:ground:Loosen the ground bolt;brush:ground:Clean down to bare metal;spanner:ground:Tighten the ground bolt']];
-const steps=j=>{const[,z,,t,w,custom]=J[j];const a=w.split(';');
- if(!custom)a.splice(0,0,'meter:'+t+':Test with the multimeter to find the fault','spanner:neg:Disconnect the battery NEGATIVE for safety'),a.push('spanner:neg:Reconnect the battery negative','hand:key:Switch on and test');
- return a.map(s=>{const[tool,part,text]=s.split(':');return{tool,part,text,z,j}})};
-const level=n=>n<=34?{jobs:[Math.ceil(n/2)-1],guide:n%2==1}:{jobs:[n-35,n-34],guide:false};
-let top1=1;try{top1=+localStorage.getItem('nura')||1}catch(e){}
-let n,L,S,i,tool,errs,lives,ac;
-const $=s=>document.querySelector(s);
-function beep(good){try{ac=ac||new AudioContext();(good?[660,990]:[150,110]).forEach((f,k)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=good?'sine':'sawtooth';o.frequency.value=f;g.gain.value=.1;o.connect(g).connect(ac.destination);o.start(ac.currentTime+k*.15);o.stop(ac.currentTime+k*.15+.14)})}catch(e){}}
-function menu(){$('#scene').setAttribute('class','');
- $('#ui').innerHTML='<p>Choose a level. Odd levels up to 33 are guided.</p><div class="grid" style="grid-template-columns:repeat(5,1fr)">'+Array.from({length:50},(_,k)=>`<button ${k+1>top1?'disabled':''} onclick="start(${k+1})">${k+1}</button>`).join('')+'</div>'}
-function start(x){n=x;L=level(n);S=L.jobs.flatMap(steps);i=0;errs=0;lives=3;tool=null;
- const c=$('#car'),s=$('#scene');s.setAttribute('class','');c.style.transition='none';c.style.transform='translateX(-360px)';c.getBoundingClientRect();c.style.transition='';c.style.transform='';
- $('#ui').innerHTML=`<div class="box"><b>Level ${n}: customer</b><p id="say" lang="ha"></p></div><button onclick="work()">Open the car</button>`;
- const t='Sannu NURA. '+L.jobs.map(j=>J[j][2]).join(' Kuma ')+' Don Allah ka duba min.';let k=0;
- clearInterval(window.tm);window.tm=setInterval(()=>{const e=$('#say');if(!e||k>t.length)return clearInterval(window.tm);e.textContent=t.slice(0,k++)},30)}
-function work(m='Pick a tool, then touch the part.',cls=''){const s=S[i];$('#scene').setAttribute('class','o-'+s.z);
- const used=[...new Set([...S.filter(x=>x.j==s.j).map(x=>x.part),'red','black','yellow','fuse','relay','neg','pos'])].sort();
- $('#ui').innerHTML=`<div id="msg" class="${cls}" role="status">${m}</div>
- <div class="box"><b>Level ${n}, step ${i+1} of ${S.length}. Lives: ${'❤️'.repeat(lives)}</b><br>${L.guide?`${s.text}. Use ${T[s.tool]} on ${P[s.part]}.`:'No guide. Diagnose and repair it yourself.'}</div>
- <b>Tools</b><div class="grid">${Object.keys(T).map(k=>`<button class="${k==tool?'sel':''} ${L.guide&&k==s.tool&&tool!=k?'hint':''}" onclick="pick('${k}')">${T[k]}</button>`).join('')}</div>
- <b>Opened area: ${s.z}</b><div class="grid">${used.map(k=>`<button class="${L.guide&&k==s.part&&tool==s.tool?'hint':''}" onclick="touchPart('${k}')">${P[k]}</button>`).join('')}</div>
- <button onclick="menu()">Levels</button>`}
-function pick(k){tool=k;work()}
-function touchPart(p){const s=S[i];
- if(!tool)return work('Pick a tool first.');
- if(tool!=s.tool||p!=s.part){beep(false);navigator.vibrate&&navigator.vibrate(200);errs++;lives--;
-  const w=/red|black|yellow/.test(p)&&p!=s.part?'⚠️ WRONG WIRE! Sparks. Danger!':tool!=s.tool?'⛔ Tool rejected. That is the wrong tool for this step.':'⛔ Wrong part. Do not touch that.';
-  if(!lives){$('#ui').innerHTML=`<div id="msg" class="bad">${w} NURA must start again.</div><button onclick="start(${n})">Retry level ${n}</button>`;return}
-  return work(w,'bad')}
- beep(true);const f=$('#fx');f.textContent=T[tool].split(' ')[0];f.className='';f.offsetWidth;f.className='go';i++;tool=null;
- if(i<S.length)return work('✅ Daidai! '+s.text+'.','good');
- top1=Math.max(top1,Math.min(50,n+1));try{localStorage.setItem('nura',top1)}catch(e){}
- $('#scene').setAttribute('class','');
- $('#ui').innerHTML=`<div id="msg" class="good">✅ Aiki ya yi kyau! Level ${n} complete ${'⭐'.repeat(Math.max(1,3-errs))}</div>
- <div class="box" lang="ha">Abokin ciniki: "Na gode, NURA!"</div>
- ${n<50?`<button onclick="start(${n+1})">Next customer</button>`:'<p>All 50 levels complete. NURA is a master mechanic.</p>'} <button onclick="menu()">Levels</button>`;
- $('#car').style.transform='translateX(20px)'}
-menu();
-</script></body></html>
+:root{--bg:#071522;--panel:#102536;--line:#2a4a60;--text:#eef7fb;--muted:#a8bfcc;--green:#2bd38b;--red:#ff626b;--amber:#ffc45c;--blue:#45b5f5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -20%,#173d54,#071522 55%);color:var(--text);font:15px system-ui,Arial,sans-serif}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:12px;background:#19384d;color:var(--text);padding:11px 14px;touch-action:manipulation}button:disabled{opacity:.4;cursor:not-allowed}.primary{background:#087d58;border-color:#20b77f}.muted{color:var(--muted)}.app{max-width:1100px;margin:auto;padding:14px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.brand{font-weight:900;letter-spacing:.06em}.brand small{display:block;color:var(--green);font-size:11px;letter-spacing:.16em}.stats{display:flex;gap:8px;flex-wrap:wrap}.pill{background:#102b3d;border:1px solid var(--line);border-radius:999px;padding:7px 10px;font-size:12px}
+.layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(270px,1fr);gap:12px}.panel{background:linear-gradient(145deg,#112b3e,#0b1d2b);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 12px 35px #0004}.scene{position:relative;min-height:330px;overflow:hidden;background:linear-gradient(#102d42 0 56%,#263a43 56% 60%,#15222a 60%);border-radius:15px;border:1px solid #31546a}
+.workshop{position:absolute;left:0;right:0;bottom:0;height:40%;background:repeating-linear-gradient(90deg,#172b35 0 70px,#1b323e 70px 73px)}.car{position:absolute;left:8%;right:8%;bottom:14%;height:38%;background:linear-gradient(160deg,#dce6ec,#6d8999 45%,#243e50 47%,#172d3b);border-radius:55% 30% 16% 15% / 50% 48% 20% 20%;box-shadow:inset 0 -12px 20px #06121c,0 16px 18px #0008}.car:before{content:"";position:absolute;left:24%;top:-35%;width:48%;height:55%;background:linear-gradient(135deg,#8fb7c9,#263f50);border:5px solid #b7cbd4;border-bottom:0;border-radius:65% 65% 0 0;transform:skew(-8deg)}
+.wheel{position:absolute;bottom:-13%;width:18%;height:48%;border-radius:50%;background:radial-gradient(circle,#b9c7ce 0 14%,#26313a 15% 35%,#070c10 36%);border:5px solid #0c141b}.w1{left:16%}.w2{right:15%}.bonnet{position:absolute;left:8%;top:14%;width:35%;height:22%;border-radius:14px 55% 10px 10px;background:linear-gradient(130deg,#e5edf0,#718e9e);border:3px solid #b4c8d1;transform-origin:left bottom;transition:.6s;z-index:3}.bonnet.open{transform:perspective(220px) rotateX(62deg) translateY(-12px);background:linear-gradient(120deg,#263d4a,#0c1b25)}
+.hotspot{position:absolute;z-index:5;border:2px solid #fff;background:#0a1723cc;color:white;border-radius:10px;padding:7px 9px;font-size:12px;box-shadow:0 0 0 3px #45b5f533}#hoodBtn{left:7%;top:7%}#fuseBtn{left:8%;top:37%}#dashBtn{right:7%;top:48%}#wireBtn{left:42%;top:58%}#testBtn{right:7%;bottom:8%}.scene-label{position:absolute;left:12px;bottom:10px;color:#d9e9f0;font-size:11px;z-index:6}
+h1{font-size:clamp(20px,4vw,30px);margin:5px 0}h2{font-size:18px;margin:0 0 10px}.mission{display:flex;justify-content:space-between;align-items:center;gap:8px}.hausa{font-size:17px;line-height:1.6;background:#0a1b28;border-left:4px solid var(--amber);padding:12px;border-radius:10px}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tool.selected{border-color:var(--green);background:#0b6249}.tool small{display:block;color:var(--muted);font-size:10px}.steps{display:grid;gap:7px}.step{display:flex;gap:9px;align-items:flex-start;background:#0a1c29;border:1px solid #244257;border-radius:10px;padding:9px;font-size:13px}.step.done{border-color:#21865f}.feedback{min-height:54px;padding:11px;border-radius:11px;background:#0a1b28;border:1px solid var(--line);font-size:13px}.feedback.good{border-color:#21865f;color:#8ff0c2}.feedback.bad{border-color:#a8434d;color:#ffabb0}.feedback.warn{border-color:#9d7736;color:#ffda91}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar{height:8px;background:#203c4f;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,#16865f,#4be0a0);width:0;transition:.3s}
+.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:15px;z-index:20}.modal.show{display:grid}.modalbox{max-width:520px;width:100%;background:#10283a;border:1px solid #41627a;border-radius:18px;padding:20px;max-height:85vh;overflow:auto}
+.mini-panel{background:#091b29;border:1px solid #31546a;border-radius:14px;padding:14px;margin:10px 0}.mini-title{font-size:13px;font-weight:800;letter-spacing:.08em;color:#a9c8d8;margin-bottom:12px}.screw-grid,.test-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}.screw{min-height:76px;background:linear-gradient(145deg,#29475b,#132b3d);font-size:13px;font-weight:800}.screw.removed{background:#0b6249;border-color:#2bd38b;color:#baffdc;animation:partPop .25s ease}.test-grid button{min-height:64px;border-color:#47748c}.component-card{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px;background:linear-gradient(145deg,#18384c,#0a1c29);border:1px solid #42647a;border-radius:14px}.component-icon{font-size:52px;color:#ffc45c;text-shadow:0 0 18px #ffc45c55;animation:partFloat 2s ease-in-out infinite}.goodline{color:#8ff0c2;font-weight:700}.level-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.level-grid button{padding:9px 4px}
+@keyframes partPop{from{transform:scale(.92);opacity:.6}to{transform:scale(1);opacity:1}}@keyframes partFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(max-width:760px){.app{padding:8px}.panel{padding:11px}.layout{grid-template-columns:1fr}.scene{min-height:310px}.top{position:sticky;top:0;z-index:8;background:#071522ee;padding:7px 0}.tools{grid-template-columns:repeat(2,minmax(0,1fr))}.modalbox{max-height:90dvh}.hausa{font-size:16px}.stats{justify-content:flex-end}}
+</style></head><body><main class="app">
+<header class="top"><div class="brand">AGU AUTO ELECTRICAL TRAINER<small>NURA WORKSHOP • PRACTICAL SIMULATOR</small></div><div class="stats"><span class="pill" id="levelPill">LEVEL 01 / 50</span><span class="pill" id="xpPill">XP 0</span></div></header>
+<section class="panel" style="margin-bottom:12px"><div class="mission"><div><div class="muted" id="phase">GUIDED TRAINING</div><h1 id="missionTitle">Customer vehicle has arrived</h1></div><span class="pill" id="modePill">GUIDED</span></div><p class="hausa" id="complaint">“Fitilun gaban motata ba sa kunnawa. Don Allah a duba min.”</p><div class="row"><span class="muted" id="meaning">Customer says: The headlights do not turn on.</span></div></section>
+<div class="layout"><section class="panel"><h2>Workshop bay</h2><div class="scene" aria-label="Interactive workshop scene"><div class="workshop"></div><div class="car"><div class="bonnet" id="bonnet"></div><div class="wheel w1"></div><div class="wheel w2"></div></div>
+<button class="hotspot" id="hoodBtn" onclick="act('hood')">BONNET</button><button class="hotspot" id="fuseBtn" onclick="act('fuse')">FUSE BOX</button><button class="hotspot" id="dashBtn" onclick="act('panel')">ACCESS PANEL</button><button class="hotspot" id="wireBtn" onclick="act('wire')">WIRING</button><button class="hotspot" id="testBtn" onclick="act('test')">TEST VEHICLE</button><div class="scene-label" id="sceneLabel">Touch a vehicle area to inspect it</div></div>
+<div style="margin-top:12px"><h2>Choose a tool</h2><div class="tools" id="tools"></div></div><div style="margin-top:12px" class="row"><button onclick="showParts()">Parts tray</button><button onclick="resetStep()">Reset current action</button><button onclick="toggleGuide()" id="guideBtn">Hide guidance</button></div></section>
+<aside class="panel"><h2>Repair instructions</h2><div class="bar"><span id="progress"></span></div><p class="muted" id="progressText">0 of 5 actions completed</p><div class="steps" id="steps"></div><div style="margin-top:12px"><h2>Workshop feedback</h2><div class="feedback" id="feedback" role="status">NURA, inspect the vehicle and begin your mission.</div></div><div style="margin-top:12px" class="row"><button class="primary" id="nextBtn" onclick="nextLevel()" disabled>Next level →</button><button onclick="showLevelMap()">Level map</button></div></aside></div>
+<p class="muted" style="font-size:11px;margin:12px 3px">Training simulation only. This prototype does not control a real vehicle. Always use the manufacturer's wiring diagram, correct fuse rating and safe isolation procedures on real vehicles.</p>
+</main><div class="modal" id="modal"><div class="modalbox"><div class="row" style="justify-content:space-between"><h2 id="modalTitle">Parts tray</h2><button onclick="closeModal()">Close</button></div><div id="modalContent"></div></div></div>
+<script src="data.js?v=2.4"></script><script src="app.js?v=2.4"></script></body></html>
