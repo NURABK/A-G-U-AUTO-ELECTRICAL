@@ -15,6 +15,21 @@ h1{font-size:clamp(20px,4vw,30px);margin:5px 0}h2{font-size:18px;margin:0 0 10px
 .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tool.selected{border-color:var(--green);background:#0b6249}.tool small{display:block;color:var(--muted);font-size:10px}.steps{display:grid;gap:7px}.step{display:flex;gap:9px;align-items:flex-start;background:#0a1c29;border:1px solid #244257;border-radius:10px;padding:9px;font-size:13px}.step.done{border-color:#21865f}.feedback{min-height:54px;padding:11px;border-radius:11px;background:#0a1b28;border:1px solid var(--line);font-size:13px}.feedback.good{border-color:#21865f;color:#8ff0c2}.feedback.bad{border-color:#a8434d;color:#ffabb0}.feedback.warn{border-color:#9d7736;color:#ffda91}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.bar{height:8px;background:#203c4f;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;background:linear-gradient(90deg,#16865f,#4be0a0);width:0;transition:.3s}
 .modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:15px;z-index:20}.modal.show{display:grid}.modalbox{max-width:520px;width:100%;background:#10283a;border:1px solid #41627a;border-radius:18px;padding:20px;max-height:85vh;overflow:auto}
 @media(max-width:760px){.layout{grid-template-columns:1fr}.scene{min-height:290px}.app{padding:10px}.top{align-items:flex-start}.tools{grid-template-columns:repeat(3,1fr)}}
+
+.mini-panel{background:#091b29;border:1px solid #31546a;border-radius:14px;padding:14px;margin:10px 0}
+.mini-title{font-size:13px;font-weight:800;letter-spacing:.08em;color:#a9c8d8;margin-bottom:12px}
+.screw-grid,.test-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.screw{min-height:76px;background:linear-gradient(145deg,#29475b,#132b3d);font-size:13px;font-weight:800}
+.screw.removed{background:#0b6249;border-color:#2bd38b;color:#baffdc;animation:partPop .25s ease}
+.test-grid button{min-height:64px;border-color:#47748c}
+.component-card{display:grid;justify-items:center;text-align:center;gap:8px;padding:18px;background:linear-gradient(145deg,#18384c,#0a1c29);border:1px solid #42647a;border-radius:14px}
+.component-icon{font-size:52px;color:#ffc45c;text-shadow:0 0 18px #ffc45c55;animation:partFloat 2s ease-in-out infinite}
+.goodline{color:#8ff0c2;font-weight:700}
+.level-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.level-grid button{padding:9px 4px}
+@keyframes partPop{from{transform:scale(.92);opacity:.6}to{transform:scale(1);opacity:1}}
+@keyframes partFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(max-width:760px){.app{padding:8px}.panel{padding:11px}.layout{grid-template-columns:1fr}.scene{min-height:310px}.top{position:sticky;top:0;z-index:8;background:#071522ee;padding:7px 0}.tools{grid-template-columns:repeat(2,minmax(0,1fr))}.modalbox{max-height:90dvh}.hausa{font-size:16px}.stats{justify-content:flex-end}}
 </style></head>
 <body><main class="app">
 <header class="top"><div class="brand">AGU AUTO ELECTRICAL TRAINER<small>NURA WORKSHOP • PRACTICAL SIMULATOR</small></div><div class="stats"><span class="pill" id="levelPill">LEVEL 01 / 50</span><span class="pill" id="xpPill">XP 0</span></div></header>
