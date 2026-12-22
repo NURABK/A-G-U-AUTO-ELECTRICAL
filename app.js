@@ -30,6 +30,7 @@ function act(area){
 function openAccessBay(){drawAccessBay();$("modal").classList.add("show")}
 function drawAccessBay(){
  const m=mission();let html='<p class="muted">NURA workbench • '+m.system+' • Component: <b>'+m.part+'</b></p>';
+ html+='<div class="mini-panel"><b>Selected tool:</b> '+(toolList.find(x=>x[1]===tool)?.[0]||'None')+'<div class="row" style="margin-top:8px"><button onclick="selectBenchTool(\\'screwdriver\\')">🪛 Screwdriver</button><button onclick="selectBenchTool(\\'meter\\')">Multimeter</button><button onclick="selectBenchTool(\\'puller\\')">Fuse puller</button><button onclick="selectBenchTool(\\'connector\\')">Connector tool</button><button onclick="selectBenchTool(\\'spanner\\')">10mm spanner</button></div></div>';
  if(stage===1){
   html+='<div class="mini-panel"><div class="mini-title">ACCESS COVER • '+access.screwsOut+'/2 screws removed</div><div class="screw-grid">'+[1,2].map(n=>'<button class="screw '+(n<=access.screwsOut?'removed':'')+'" onclick="removeScrew('+n+')">'+(n<=access.screwsOut?'✓ REMOVED':'🔩 SCREW '+n)+'</button>').join('')+'</div><p>Choose the screwdriver, then touch each screw separately. The cover opens only after both fasteners are removed.</p></div>';
  }else if(stage===2){
@@ -41,6 +42,7 @@ function drawAccessBay(){
  $("modalTitle").textContent=stage===1?"Remove access-cover screws":stage===2?"Test the electrical circuit":stage===3?"Repair the faulty component":"Workshop workbench";
  $("modalContent").innerHTML=html;
 }
+function selectBenchTool(id){tool=id;renderTools();drawAccessBay();const label=toolList.find(x=>x[1]===id)?.[0]||id;say("Selected "+label+". Now touch the correct workshop item.","good")}
 function removeScrew(n){if(stage!==1)return;if(tool!=="screwdriver"){reject("Select the screwdriver. Do not pull or force a screw with pliers.");return}if(n>access.screwsOut+1){reject("Remove the screws one at a time in order.");return}if(n<=access.screwsOut)return;access.screwsOut++;say("✓ Screw "+n+" removed with the correct tool.","good");if(access.screwsOut===2){advance("Both cover screws are removed and the access cover is open.");drawAccessBay()}else drawAccessBay()}
 function measurePoint(n){if(stage!==2)return;if(tool!=="meter"){reject("Select the multimeter before touching an electrical test point.");return}if(!access.measured){access.measured=true;advance("You measured the circuit at its test points before repair.");drawAccessBay()}}
 function handlePart(){if(stage!==3)return;const required=mission().kind==="fuse"||mission().kind==="relay"?"puller":mission().kind==="ground"?"spanner":"connector";if(tool!==required){reject("Wrong tool. Select the "+({puller:"fuse/relay puller",spanner:"10mm spanner",connector:"connector tool"}[required])+" for this component.");return}if(!access.partRemoved){access.partRemoved=true;say("Component released. Inspect it before installing or reconnecting.","good");drawAccessBay();return}if(!access.repaired){access.repaired=true;say("✓ Component repair/replacement recorded. Refit the cover screws.","good");drawAccessBay()}}
