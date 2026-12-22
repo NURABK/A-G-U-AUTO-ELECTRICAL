@@ -1,9 +1,20 @@
 # AGU AUTO ELECTRICAL TRAINER — NURA Edition
 
-A mobile-friendly automotive electrical training simulator. The project is being deployed in stages. Training covers Hausa customer complaints, guided practice, independent repeats, and final no-guidance missions.
+A mobile-friendly automotive electrical workshop training simulator.
 
-## GitHub Pages
-Enable Settings → Pages → Deploy from a branch → main → /(root).
+## Current playable prototype
+- Hausa customer complaints with English meaning.
+- 50-level progression: levels 1–34 pair 17 guided repair missions with independent repeats; levels 35–50 are no-guidance final missions.
+- Workshop access selection, individual screw removal, multimeter test-point interaction, component removal/repair with tool checks, cover reassembly and final simulated test.
+- Wrong tool and incorrect sequence feedback.
+- XP scoring and level map.
+- Responsive layout for mobile screens.
+
+## Publish with GitHub Pages
+Repository Settings → Pages → Deploy from a branch → main → /(root).
 
 ## Safety
-Educational simulation only. Always consult vehicle-specific manufacturer service information before real repairs. Vehicle wiring, fuse ratings, connector pinouts and procedures vary by model.
+This is an educational simulation, not a validated vehicle repair manual. Always use vehicle-specific manufacturer service information. Wiring colours, fuse ratings, connector pinouts and repair procedures vary by vehicle. Do not use this prototype as instructions for live high-current or safety-critical repairs.
+
+## Development roadmap
+The next stages are detailed vehicle models, animated component close-ups, wire-by-wire schematic tracing, realistic multimeter values, fault injection, audio/cinematic sequences, saved progress and fully validated scenario-specific repair procedures.
