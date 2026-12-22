@@ -30,7 +30,7 @@ function act(area){
 function openAccessBay(){drawAccessBay();$("modal").classList.add("show")}
 function drawAccessBay(){
  const m=mission();let html='<p class="muted">NURA workbench • '+m.system+' • Component: <b>'+m.part+'</b></p>';
- html+='<div class="mini-panel"><b>Selected tool:</b> '+(toolList.find(x=>x[1]===tool)?.[0]||'None')+'<div class="row" style="margin-top:8px"><button onclick="selectBenchTool(\\'screwdriver\\')">🪛 Screwdriver</button><button onclick="selectBenchTool(\\'meter\\')">Multimeter</button><button onclick="selectBenchTool(\\'puller\\')">Fuse puller</button><button onclick="selectBenchTool(\\'connector\\')">Connector tool</button><button onclick="selectBenchTool(\\'spanner\\')">10mm spanner</button></div></div>';
+ html+='<div class="mini-panel"><b>Selected tool:</b> '+(toolList.find(x=>x[1]===tool)?.[0]||'None')+'<div class="row" style="margin-top:8px"><button onclick="selectBenchTool(&quot;screwdriver&quot;)">🪛 Screwdriver</button><button onclick="selectBenchTool(&quot;meter&quot;)">Multimeter</button><button onclick="selectBenchTool(&quot;puller&quot;)">Fuse puller</button><button onclick="selectBenchTool(&quot;connector&quot;)">Connector tool</button><button onclick="selectBenchTool(&quot;spanner&quot;)">10mm spanner</button></div></div>';
  if(stage===1){
   html+='<div class="mini-panel"><div class="mini-title">ACCESS COVER • '+access.screwsOut+'/2 screws removed</div><div class="screw-grid">'+[1,2].map(n=>'<button class="screw '+(n<=access.screwsOut?'removed':'')+'" onclick="removeScrew('+n+')">'+(n<=access.screwsOut?'✓ REMOVED':'🔩 SCREW '+n)+'</button>').join('')+'</div><p>Choose the screwdriver, then touch each screw separately. The cover opens only after both fasteners are removed.</p></div>';
  }else if(stage===2){
